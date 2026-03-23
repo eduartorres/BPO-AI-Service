@@ -1,0 +1,115 @@
+# Configuracion de empresas clientes del BPO.
+#
+# Cada empresa define sus propias categorias, reglas de prioridad,
+# delegaciones y plataforma externa. Agregar una empresa nueva es
+# agregar un bloque aqui, sin tocar codigo.
+#
+# Campos por empresa:
+#   categorias              : lista de tipos de solicitud validos para esta empresa
+#   reglas_prioridad        : mapa tipo_solicitud -> prioridad (Alta/Media/Baja)
+#                             si es null, se usa el servicio externo o el LLM como fallback
+#   delegaciones:
+#     gestion_externa       : tipos que deben ir a la empresa
+#     respuesta_directa     : tipos que el BPO puede resolver solo
+#   plataforma_externa      : clave del adaptador a usar (ver adapters/)
+#   servicio_externo_prioridad:
+#     url                   : endpoint del cliente que retorna la prioridad
+#     campos                : parametros que espera ese endpoint
+
+GASES DEL ORINOCO:
+  categorias:
+    - Incidente tecnico
+    - Reclamo por cobro
+    - Consulta de servicio
+    - Solicitud de instalacion
+    - Solicitud administrativa
+  reglas_prioridad:
+    Incidente tecnico: Alta
+    Reclamo por cobro: Media
+    Solicitud de instalacion: Media
+    Consulta de servicio: Baja
+    Solicitud administrativa: Baja
+  delegaciones:
+    gestion_externa:
+      - Incidente tecnico
+      - Solicitud de instalacion
+    respuesta_directa:
+      - Reclamo por cobro
+      - Consulta de servicio
+      - Solicitud administrativa
+  plataforma_externa: default_simulator
+  servicio_externo_prioridad: null
+
+SEGUROS BOLIVAR:
+  categorias:
+    - Reclamacion de siniestro
+    - Solicitud de poliza
+    - Queja sobre atencion
+    - Consulta de cobertura
+    - Actualizacion de datos
+  reglas_prioridad:
+    Reclamacion de siniestro: Alta
+    Queja sobre atencion: Alta
+    Solicitud de poliza: Media
+    Consulta de cobertura: Baja
+    Actualizacion de datos: Baja
+  delegaciones:
+    gestion_externa:
+      - Reclamacion de siniestro
+      - Queja sobre atencion
+      - Solicitud de poliza
+    respuesta_directa:
+      - Consulta de cobertura
+      - Actualizacion de datos
+  plataforma_externa: default_simulator
+  servicio_externo_prioridad: null
+
+BANCO CENTRAL ANDINO:
+  categorias:
+    - Fraude o transaccion no reconocida
+    - Bloqueo de cuenta
+    - Solicitud de credito
+    - Consulta de saldo o movimientos
+    - Actualizacion de datos
+  reglas_prioridad:
+    Fraude o transaccion no reconocida: Alta
+    Bloqueo de cuenta: Alta
+    Solicitud de credito: Media
+    Consulta de saldo o movimientos: Baja
+    Actualizacion de datos: Baja
+  delegaciones:
+    gestion_externa:
+      - Fraude o transaccion no reconocida
+      - Bloqueo de cuenta
+      - Solicitud de credito
+    respuesta_directa:
+      - Consulta de saldo o movimientos
+      - Actualizacion de datos
+  plataforma_externa: default_simulator
+  servicio_externo_prioridad: null
+
+MENSAJERIA DEL VALLE:
+  categorias:
+    - Envio perdido
+    - Retraso en entrega
+    - Dano en paquete
+    - Consulta de estado de envio
+    - Solicitud de devolucion
+  # Esta empresa no usa reglas locales de prioridad.
+  # Tiene un servicio propio que la determina segun el cliente y el tipo de solicitud.
+  reglas_prioridad: null
+  delegaciones:
+    gestion_externa:
+      - Envio perdido
+      - Dano en paquete
+      - Solicitud de devolucion
+    respuesta_directa:
+      - Consulta de estado de envio
+      - Retraso en entrega
+  plataforma_externa: mensajeria_simulator
+  servicio_externo_prioridad:
+    url: http://prioridad.mensajeria-del-valle.local/api/prioridad
+    campos:
+      - tipo_documento
+      - numero_documento
+      - tipo_solicitud
